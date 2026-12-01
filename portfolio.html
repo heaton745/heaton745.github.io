@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heaton Maina | Image Editor & Retoucher</title>
+<style>
+:root{--bg:#faf8f5;--surface:#fff;--text:#1c1b1a;--muted:#6b6560;--line:#e6e1da;--accent:#e4572e;--accent2:#2e86ab;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121110;--surface:#1c1a19;--text:#f2eeea;--muted:#a39d96;--line:#2e2b29;--accent:#ff7a52;--accent2:#5cb8dc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121110;--surface:#1c1a19;--text:#f2eeea;--muted:#a39d96;--line:#2e2b29;--accent:#ff7a52;--accent2:#5cb8dc;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--text);font:16px/1.65 Georgia,"Times New Roman",serif}
+h1,h2,h3,nav,.tag,button,.label{font-family:"Helvetica Neue",Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:56px;gap:14px}
+nav b{letter-spacing:.04em}
+nav div{display:flex;gap:18px;font-size:14px;overflow-x:auto}
+nav a{text-decoration:none;color:var(--muted);white-space:nowrap}
+nav a:hover{color:var(--accent)}
+.hero{padding:72px 0 56px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:12px 0 18px;letter-spacing:-.02em}
+.hero p{color:var(--muted);max-width:520px}
+.btns{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{padding:12px 22px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font:600 14px Arial,sans-serif}
+.btn.alt{background:none;color:var(--text);border:1px solid var(--line)}
+.stats{display:flex;gap:30px;margin-top:34px;flex-wrap:wrap}
+.stats b{display:block;font:700 28px Arial,sans-serif}
+.stats span{font-size:13px;color:var(--muted)}
+/* slider */
+.ba{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;border:1px solid var(--line);user-select:none;touch-action:none;cursor:ew-resize}
+.pic{position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,#ffd29a 0,#e4572e 25%,transparent 26%),linear-gradient(180deg,#5b7c99 0,#9bb0a1 55%,#4a5a3a 100%)}
+.pic.before{filter:grayscale(.7) contrast(.7) brightness(.85)}
+.after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.pic.after-p{filter:saturate(1.35) contrast(1.15)}
+.bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.4)}
+.bar::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:700 18px Arial}
+.chip{position:absolute;top:12px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:600 11px Arial}
+section{padding:60px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,38px);margin:8px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);max-width:600px;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:17px;margin-bottom:6px}
+.card p{font-size:15px;color:var(--muted)}
+.ico{font-size:26px;margin-bottom:8px}
+/* projects */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:8px 16px;border-radius:999px;font-size:13px;cursor:pointer}
+.filters button.on{background:var(--text);color:var(--bg)}
+.proj{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:3/2;position:relative}
+.thumb span{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;padding:3px 10px;border-radius:999px;font:600 11px Arial}
+.proj .in{padding:18px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:11px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.meta{font-size:13px;margin-top:10px;color:var(--text)}
+.meta b{color:var(--accent)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.steps div{counter-increment:s;border-left:2px solid var(--accent);padding-left:16px}
+.steps div::before{content:"0" counter(s);font:700 13px Arial;color:var(--accent)}
+.steps h3{font-size:16px;margin:4px 0}
+.steps p{font-size:14px;color:var(--muted)}
+.bars{display:grid;gap:14px;max-width:560px}
+.bars div{font:14px Arial,sans-serif}
+.track{height:8px;background:var(--line);border-radius:8px;margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.price b{font:700 28px Arial,sans-serif;display:block;margin:6px 0}
+.price ul{padding-left:18px;font-size:14px;color:var(--muted)}
+blockquote{font-style:italic;color:var(--muted);font-size:15px}
+blockquote cite{display:block;margin-top:10px;font:600 13px Arial;font-style:normal;color:var(--text)}
+footer{padding:50px 0 30px;border-top:1px solid var(--line);text-align:center}
+footer a.big{font:700 clamp(20px,4vw,32px) Arial,sans-serif;color:var(--accent);text-decoration:none;word-break:break-all}
+footer p{color:var(--muted);font-size:13px;margin-top:18px}
+@media(max-width:760px){.hero,.two{grid-template-columns:1fr}.hero{padding-top:40px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>HEATON MAINA</b><div><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></div></nav>
+
+<main class="wrap">
+<header class="hero">
+<div>
+<span class="label">Image Editor · Retoucher · Colour Grader</span>
+<h1>I turn good photos into images people stop scrolling for.</h1>
+<p>Detail-obsessed image editor delivering clean retouching, accurate colour and consistent, brand-ready visuals for photographers, brands and agencies. Fast turnaround, clear communication, files ready for print and web.</p>
+<div class="btns"><a class="btn" href="#work">View projects</a><a class="btn alt" href="#contact">Hire me</a></div>
+<div class="stats"><div><b>1,000+</b><span>images edited</span></div><div><b>48 hr</b><span>typical turnaround</span></div><div><b>100%</b><span>revision support</span></div></div>
+</div>
+<div class="ba" id="ba" aria-label="Before and after comparison, drag to compare">
+<div class="pic before"></div><span class="chip" style="left:12px">BEFORE</span>
+<div class="after" id="aft"><div class="pic after-p"></div><span class="chip" style="right:12px">AFTER</span></div>
+<div class="bar" id="bar"></div>
+</div>
+</header>
+
+<section id="work">
+<span class="label">Selected projects</span>
+<h2>Recent work</h2>
+<p class="lead">A mix of retouching, colour and compositing projects. Each shows the brief, what I did and the result.</p>
+<div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="portrait">Portrait</button><button data-f="product">Product</button><button data-f="realestate">Real estate</button><button data-f="composite">Compositing</button></div>
+<div class="grid" id="projects"></div>
+</section>
+
+<section id="services">
+<span class="label">What I do</span>
+<h2>Services</h2>
+<p class="lead">From a single hero shot to full-catalogue batches.</p>
+<div class="grid">
+<div class="card"><div class="ico">✨</div><h3>Portrait retouching</h3><p>Natural skin work with frequency separation, dodge and burn, flyaway cleanup and eye and teeth enhancement. No plastic look.</p></div>
+<div class="card"><div class="ico">📦</div><h3>Product and e-commerce</h3><p>Clean cut-outs, white and transparent backgrounds, shadows, colour matching and consistent batches for online stores.</p></div>
+<div class="card"><div class="ico">🏠</div><h3>Real estate editing</h3><p>Exposure blending, window pulls, sky replacement, straightened verticals and object removal.</p></div>
+<div class="card"><div class="ico">🎨</div><h3>Colour grading</h3><p>Cohesive looks across a shoot, brand-accurate colour and film-style grades in Lightroom and Camera Raw.</p></div>
+<div class="card"><div class="ico">🧩</div><h3>Compositing</h3><p>Seamless composites, background swaps and creative manipulation with matched light, perspective and grain.</p></div>
+<div class="card"><div class="ico">🕰️</div><h3>Photo restoration</h3><p>Repairing scratches, tears, fading and noise in old family and archive photographs.</p></div>
+</div>
+</section>
+
+<section id="process">
+<span class="label">How we work</span>
+<h2>My process</h2>
+<p class="lead">Simple, transparent and built around your deadline.</p>
+<div class="steps">
+<div><h3>Brief</h3><p>You share files, references and goals. I confirm scope, format and delivery date.</p></div>
+<div><h3>Sample</h3><p>I edit one or two images so you can approve the look before the full batch.</p></div>
+<div><h3>Edit</h3><p>Non-destructive workflow with layers and smart objects, so changes are easy.</p></div>
+<div><h3>Review</h3><p>Revisions are included until you are happy with the result.</p></div>
+<div><h3>Deliver</h3><p>Final files exported for web or print, with the layered PSD on request.</p></div>
+</div>
+</section>
+
+<section id="skills">
+<span class="label">Toolkit</span>
+<h2>Skills and software</h2>
+<div class="two" style="margin-top:24px">
+<div class="bars">
+<div>Adobe Photoshop<div class="track"><i style="width:95%"></i></div></div>
+<div>Adobe Lightroom Classic<div class="track"><i style="width:92%"></i></div></div>
+<div>Retouching and frequency separation<div class="track"><i style="width:90%"></i></div></div>
+<div>Colour grading and correction<div class="track"><i style="width:88%"></i></div></div>
+<div>Compositing and masking<div class="track"><i style="width:85%"></i></div></div>
+<div>Illustrator, Canva and Capture One<div class="track"><i style="width:70%"></i></div></div>
+</div>
+<div class="card"><h3>Extras</h3><p style="margin-top:8px">Batch actions and presets · Colour-managed exports (sRGB, Adobe RGB, CMYK) · RAW processing · File organisation and naming · Clear client communication · Reliable deadlines</p></div>
+</div>
+</section>
+
+<section>
+<span class="label">Rates</span>
+<h2>Pricing</h2>
+<p class="lead">Starting rates. Bulk and ongoing work is discounted.</p>
+<div class="grid">
+<div class="card price"><h3>Basic edit</h3><b>$3 / image</b><ul><li>Exposure, colour, crop</li><li>24 hr turnaround</li></ul></div>
+<div class="card price"><h3>Pro retouch</h3><b>$12 / image</b><ul><li>Skin, cleanup, dodge and burn</li><li>2 revisions</li></ul></div>
+<div class="card price"><h3>Composite / custom</h3><b>Quote</b><ul><li>Complex multi-layer work</li><li>Layered PSD included</li></ul></div>
+</div>
+</section>
+
+<section>
+<span class="label">Kind words</span>
+<h2>Client feedback</h2>
+<div class="grid" style="margin-top:24px">
+<div class="card"><blockquote>“Fast, careful and the skin tones looked natural. Our whole catalogue now feels consistent.”<cite>Client name, Brand</cite></blockquote></div>
+<div class="card"><blockquote>“Exactly what I pictured, and the revisions were handled within hours.”<cite>Client name, Photographer</cite></blockquote></div>
+</div>
+</section>
+</main>
+
+<footer id="contact"><div class="wrap">
+<span class="label">Let’s work together</span>
+<h2 style="margin:10px 0 18px">Have images that need a polish?</h2>
+<a class="big" href="mailto:heatonmaich5@gmail.com">heatonmaich5@gmail.com</a>
+<p>© Heaton Maina · Image Editor</p>
+</div></footer>
+
+<script>
+var P=[
+{t:"Studio portrait series",c:"portrait",d:"Beauty and headshot set for a fashion label. Natural skin, balanced tones and a consistent grade.",g:"linear-gradient(135deg,#f4a261,#e76f51)",tools:["Photoshop","Lightroom"],r:"40 images, 48 hr",cl:"Fashion brand"},
+{t:"Skincare product launch",c:"product",d:"Clean cut-outs, soft shadows and exact colour matching for a web store launch.",g:"linear-gradient(135deg,#a8dadc,#457b9d)",tools:["Photoshop","Capture One"],r:"120 SKUs, 5 days",cl:"E-commerce store"},
+{t:"Luxury apartment listing",c:"realestate",d:"Exposure blending, window pulls and sky replacement for a premium listing.",g:"linear-gradient(135deg,#e9c46a,#2a9d8f)",tools:["Lightroom","Photoshop"],r:"25 images, 24 hr",cl:"Real estate agency"},
+{t:"Surreal album cover",c:"composite",d:"Multi-layer composite with matched lighting, grain and dramatic colour.",g:"linear-gradient(135deg,#6a4c93,#1982c4)",tools:["Photoshop"],r:"Final art in 4 days",cl:"Music artist"},
+{t:"Wedding gallery grade",c:"portrait",d:"Warm, timeless grade applied across a full day, with selective retouching on key frames.",g:"linear-gradient(135deg,#ffcad4,#b5838d)",tools:["Lightroom","Photoshop"],r:"600 images, 1 week",cl:"Wedding photographer"},
+{t:"Sneaker campaign",c:"product",d:"Hero shots with reflections, sharpened detail and a bold colour-pop treatment.",g:"linear-gradient(135deg,#ff6b6b,#feca57)",tools:["Photoshop","Illustrator"],r:"15 hero images",cl:"Footwear brand"}];
+var L={portrait:"Portrait",product:"Product",realestate:"Real estate",composite:"Compositing"};
+var box=document.getElementById("projects");
+function draw(f){box.innerHTML=P.filter(function(p){return f==="all"||p.c===f}).map(function(p){
+return '<article class="card proj"><div class="thumb" style="background:'+p.g+'"><span>'+L[p.c]+'</span></div><div class="in"><h3>'+p.t+'</h3><p>'+p.d+'</p><div class="meta"><b>Client:</b> '+p.cl+' · <b>Result:</b> '+p.r+'</div><div class="tags">'+p.tools.map(function(t){return '<span class="tag">'+t+'</span>'}).join("")+'</div></div></article>'}).join("")}
+draw("all");
+document.getElementById("filters").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+this.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");draw(b.dataset.f)});
+var ba=document.getElementById("ba"),aft=document.getElementById("aft"),bar=document.getElementById("bar"),drag=false;
+function mv(x){var r=ba.getBoundingClientRect(),p=Math.max(0,Math.min(100,(x-r.left)/r.width*100));aft.style.clipPath="inset(0 0 0 "+p+"%)";bar.style.left=p+"%"}
+ba.addEventListener("pointerdown",function(e){drag=true;mv(e.clientX)});
+window.addEventListener("pointermove",function(e){if(drag)mv(e.clientX)});
+window.addEventListener("pointerup",function(){drag=false});
+</script>
+</body>
+</html>
